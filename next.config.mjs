@@ -1,0 +1,1 @@
+export default {poweredByHeader:false,devIndicators:false,logging:{incomingRequests:false},experimental:{cpus:2}}

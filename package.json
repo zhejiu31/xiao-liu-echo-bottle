@@ -1,0 +1,22 @@
+{
+  "name": "xiao-liu-echo-bottle",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "node tree.mjs",
+    "test": "node --test",
+    "feedback": "node social.mjs --feedback"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.180.0"
+  }
+}

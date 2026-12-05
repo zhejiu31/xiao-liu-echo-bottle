@@ -1,0 +1,2 @@
+fetchTimeout: 300000
+fetchRetries: 1

@@ -1,0 +1,8 @@
+.env*
+.git
+.next
+node_modules
+*.log
+data/
+desktop-pet/bin/
+oauth.config.mjs
