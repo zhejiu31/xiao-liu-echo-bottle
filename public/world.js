@@ -189,14 +189,14 @@ void main(){
  float a=sin(p.z*10.+sin(p.x*1.8+clock*.42)*1.7-clock*1.3);
  float b=cos(p.z*7.+p.x*.65-clock*.6);
  vec3 sky=mix(vec3(.53,.73,.77),vec3(.108,.205,.30),dark);
- vec3 shallow=mix(vec3(.31,.64,.60),vec3(.10,.34,.37),dark);
- vec3 distanceTint=mix(vec3(.71,.82,.78),vec3(.19,.29,.38),dark);
+ vec3 shallow=mix(vec3(.31,.64,.60),vec3(.046,.094,.19),dark);
+ vec3 distanceTint=mix(vec3(.71,.82,.78),vec3(.12,.17,.27),dark);
  float rim=mix(abs(length((p.xz-vec2(.25,0.))*vec2(1.,1.65))-4.08),abs(abs(p.z)-2.3),river);
  vec3 col=mix(sky,shallow,exp(-rim*.9)*.63);
  float bend=sin(p.z*19.+clock)*.09;
  float reflected=exp(-pow((p.x-.8+bend)*.57,2.)-pow((p.z-3.8)*.63,2.))*(1.-river);
  reflected+=exp(-pow((p.z-1.9)*1.9,2.))*.51*river;
- col=mix(col,mix(vec3(.36,.59,.51),vec3(.13,.29,.30),dark),reflected*.37);
+ col=mix(col,mix(vec3(.36,.59,.51),vec3(.065,.115,.20),dark),reflected*.37);
  float light=exp(-abs(p.x+3.7+sin(p.z)*.88)*.31)*pow(max(0.,a),8.)*.11;
  light+=exp(-pow((p.x+.66+bend)*2.5,2.)-pow((p.z-2.9)*.9,2.))*(.15+a*.045)*(1.-river);
  col+=light*vec3(1.,.88,.57)+max(a*b-.62,0.)*.061;
@@ -210,8 +210,8 @@ void main(){
 }`;
 function terrain(scene,type,texture,night,p,theme){
  const river=type!=='home',random=rand(987);
- const grass=!theme?[0x86ab88,0x96ba90,0x9eb592,0xb4b08b,0x778d82]:[p[2],p[2],p[2],0x987a66,0x526962];
- const sand=[0xb3c593,0xc3cda1,0xbac29a,0xc4b796,0x7c9890];
+ const grass=theme?[p[2],p[2],p[2],0x987a66,0x526962]:night?[0x384961,0x43536c,0x526078,0x5b596d,0x384354]:[0x86ab88,0x96ba90,0x9eb592,0xb4b08b,0x778d82];
+ const sand=night&&!theme?[0x4c536d,0x596177,0x475671,0x545568,0x3e4c67]:[0xb3c593,0xc3cda1,0xbac29a,0xc4b796,0x7c9890];
  const w=new T.ShaderMaterial({uniforms:{clock:{value:0},dark:{value:+night},river:{value:+river}},vertexShader:waterVert,fragmentShader:waterFrag});
  const water=mesh(scene,new T.PlaneGeometry(150,150),w,0,0,0);water.rotation.x=-Math.PI/2;
  if(river){
@@ -222,7 +222,7 @@ function terrain(scene,type,texture,night,p,theme){
  w.uniforms.mist={value:new T.Color(p[1])};
  return w.uniforms.clock;
 }
-export function createWorld(host,{type='home',onTalk,speech,isAway,initialMood=0,letterText='',skin=0}={}){
+export function createWorld(host,{type='home',onTalk,speech,isAway,initialMood=0,letterText='',skin=0,compactCanopy=false}={}){
  const night=skin===4||(!skin&&document.body.classList.contains('night')),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,random=rand(47);
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
@@ -231,10 +231,10 @@ export function createWorld(host,{type='home',onTalk,speech,isAway,initialMood=0
  renderer.domElement.className='world-canvas';renderer.domElement.setAttribute('aria-hidden','true');
  host.append(renderer.domElement);
  const scene=new T.Scene(),tex=haloTexture();
- const palette=!skin&&night?['#334d62','#567382','#3a6159','#84b283','#214f46','#244e59','#d2ffe4']:palettes[skin];
+ const palette=!skin&&night?['#131c37','#313e5b','#33435b','#4d5d7c','#253653','#293b5c','#cbdaf5']:palettes[skin];
  scene.background=skyTexture(palette,night);
  scene.fog=new T.FogExp2(palette[1],skin?.031:.042);
- scene.add(new T.HemisphereLight(night?0xc1dfff:0xfff4df,0x75a48e,skin?(night?1.1:1.55):(night?2.05:2.5)));
+ scene.add(new T.HemisphereLight(night?0xc1dfff:0xfff4df,!skin&&night?0x4c557d:0x75a48e,skin?(night?1.1:1.55):(night?1.65:2.5)));
  const skylight=new T.DirectionalLight(night?0xcedbff:0xffedbe,skin?(night?1.3:2.15):(night?1.25:2));
  skylight.position.set(-6,10,4);scene.add(skylight);
  const water=terrain(scene,type,tex,night,palette,skin),character=figure(scene);
@@ -243,7 +243,7 @@ export function createWorld(host,{type='home',onTalk,speech,isAway,initialMood=0
  groundShade.rotation.x=-Math.PI/2;
  scene.add(groundShade);
  const camera=new T.PerspectiveCamera(35,1,.1,140);
- const look=type==='home'?v(.15,1.80,0):type==='seal'?v(-3.7,1.25,.9):v(.2,1.2,.1);
+ const look=type==='home'?v(.15,compactCanopy?1.49:1.8,0):type==='seal'?v(-3.7,1.25,.9):v(.2,1.2,.1);
  function resize(){
   const {width,height}=host.getBoundingClientRect();
   if(!width||!height)return;

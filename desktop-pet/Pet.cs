@@ -32,6 +32,7 @@ internal sealed class Pet : Form
     private readonly TextBox field = new TextBox();
     private readonly Timer idle = new Timer { Interval = 48 };
     private readonly Timer sync = new Timer { Interval = 1700 };
+    private readonly NotifyIcon tray = new NotifyIcon();
     private readonly List<Button> moodButtons = new List<Button>();
     private readonly Image[] poses = new Image[Moods.Length];
     private int mood = -1;
@@ -55,6 +56,13 @@ internal sealed class Pet : Form
                     if (Mood == 2) {
                         g.FillEllipse(Brushes.WhiteSmoke,40,31,11,11);
                         g.DrawArc(Pens.Black,42,34,7,4,0,180);
+                    }
+                    if (Mood == 4) {
+                        g.FillEllipse(Brushes.White,40,30,13,13);
+                        g.FillEllipse(Brushes.DarkSlateGray,44,32,7,9);
+                        g.FillEllipse(Brushes.White,47,33,2,3);
+                        using (var brow = new Pen(Color.DarkSlateGray, 1.5f))
+                            g.DrawArc(brow,41,26,10,5,185,150);
                     }
                 }
                 using (var attributes = new System.Drawing.Imaging.ImageAttributes()) {
@@ -214,7 +222,7 @@ internal sealed class Pet : Form
         Controls.Add(wheel);
         BuildWheel();
         field.Multiline = true;
-        field.MaxLength = 600;
+        field.MaxLength = 500;
         field.ScrollBars = ScrollBars.Vertical;
         field.AccessibleName = "想投入漂流瓶的心情";
         field.ForeColor = Ink;
@@ -238,9 +246,18 @@ internal sealed class Pet : Form
             pet.Location = new Point((ClientSize.Width - 104) / 2 + x, y + 4);
         };
         sync.Tick += async (sender, args) => await SyncMood();
+        tray.Icon = SystemIcons.Application;
+        tray.Text = "小刘回声漂流瓶";
+        tray.ContextMenuStrip = new ContextMenuStrip();
+        tray.ContextMenuStrip.Items.Add("唤出小刘", null, (sender, args) => RestoreFromTray());
+        tray.ContextMenuStrip.Items.Add("退出桌宠", null, (sender, args) => Close());
+        tray.DoubleClick += (sender, args) => RestoreFromTray();
         FormClosed += (sender, args) => {
             idle.Dispose();
             sync.Dispose();
+            tray.Visible = false;
+            tray.ContextMenuStrip.Dispose();
+            tray.Dispose();
             pet.Image = null;
             foreach (Image pose in poses) if (pose != null) pose.Dispose();
         };
@@ -286,17 +303,19 @@ internal sealed class Pet : Form
         drawer.Visible = next == "menu" || next == "throw";
         wheel.Visible = next == "wheel";
         if (next == "menu") {
-            drawer.Bounds = new Rectangle(9, 98, 253, 246);
+            drawer.Bounds = new Rectangle(9, 98, 253, 329);
             var heading = new Label { Text = "刘看山", Location = new Point(16, 12), AutoSize = true,
                 ForeColor = Ink, Font = new Font(Font, FontStyle.Bold) };
             drawer.Controls.Add(heading);
-            var close = ButtonAt(drawer, "×", 211, 7, 30, 29, Close);
-            close.AccessibleName = "关闭桌宠";
+            var close = ButtonAt(drawer, "×", 211, 7, 30, 29, () => ShowView(""));
+            close.AccessibleName = "收起功能面板";
             ButtonAt(drawer, "跟他对话", 12, 43, 229, 37, OpenChat);
             ButtonAt(drawer, "投入我的心情", 12, 84, 229, 37, () => ShowView("throw"));
             ButtonAt(drawer, "打捞一个瓶子", 12, 125, 229, 37, () => SendAction("salvage"));
             ButtonAt(drawer, "切换表情", 12, 166, 229, 37, () => ShowView("wheel"));
-            message.Location = new Point(12, 208);
+            ButtonAt(drawer, "一键演示", 12, 207, 229, 37, () => SendAction("demo"));
+            ButtonAt(drawer, "小刘回树屋", 12, 248, 229, 37, SendToTray);
+            message.Location = new Point(12, 284);
             drawer.Controls.Add(message);
         } else if (next == "throw") {
             drawer.Bounds = new Rectangle(9, 98, 253, 219);
@@ -310,7 +329,7 @@ internal sealed class Pet : Form
         if (drawer.Visible) Round(drawer, 28);
         drawer.ResumeLayout();
         wheel.Location = new Point(19, 100);
-        Size = next == "" ? new Size(126, 102) : new Size(271, next == "menu" ? 348 : next == "throw" ? 322 : 338);
+        Size = next == "" ? new Size(126, 102) : new Size(271, next == "menu" ? 431 : next == "throw" ? 322 : 338);
         pet.Bounds = new Rectangle((ClientSize.Width - 104) / 2, 4, 104, 96);
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
         if (anchor.IsEmpty) anchor = new Point(area.Right - 83, area.Bottom - 122);
@@ -356,8 +375,23 @@ internal sealed class Pet : Form
         }
         ((Sprite)pet).Mood = next;
         pet.Image = poses[next];
-        pet.Padding = new Padding(0, next == 2 ? 8 : 0, 0, 0);
+        pet.Padding = new Padding(0);
+        pet.Invalidate();
         for (int i = 0; i < moodButtons.Count; i++) moodButtons[i].BackColor = i == next ? Gold : Leaf;
+    }
+    private void SendToTray()
+    {
+        if (chat != null) chat.Hide();
+        ShowView("");
+        tray.Visible = true;
+        Hide();
+    }
+
+    private void RestoreFromTray()
+    {
+        tray.Visible = false;
+        Show();
+        Activate();
     }
 
     private async void SelectMood(int next)

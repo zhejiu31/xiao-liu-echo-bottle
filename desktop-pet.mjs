@@ -2,9 +2,10 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { visitorCookie } from './social.mjs';
 
 const ownerPattern = /^[a-f\d-]{36}$/i;
-const actions = new Set(['chat', 'throw', 'salvage']);
+const actions = new Set(['chat', 'throw', 'salvage', 'demo']);
 
 export function desktopPet(root, chat) {
   const executable = path.join(root, 'desktop-pet', 'bin', 'XiaoLiuPet.exe');
@@ -42,8 +43,8 @@ export function desktopPet(root, chat) {
         return chat(request,res,async()=>data);
       } else if (op === 'action') {
         const text = typeof data.text === 'string' ? data.text.trim() : '';
-        if (!actions.has(data.action) || (data.action === 'throw' && (text.length < 2 || text.length > 600))) {
-          return fail(400, '请写下 2 到 600 个字。');
+        if (!actions.has(data.action) || (data.action === 'throw' && (text.length < 2 || text.length > 500))) {
+          return fail(400, '请写下 2 到 500 个字。');
         }
         if (pending.size >= 8) return fail(429, '还有邀请等着在网页里打开，请稍后再试。');
         const ticket = randomUUID();
@@ -63,7 +64,7 @@ export function desktopPet(root, chat) {
       if (!child) {
         mood = validMood(data.mood) ? data.mood : 0;
         owner = key;
-        chatOwner = req.headers.cookie?.match(/(?:^|; *)treeid=([\w-]+)/)?.[1];
+        chatOwner = req.headers.cookie?.match(new RegExp('(?:^|; *)'+visitorCookie(req)+'=([\\w-]+)'))?.[1];
         nativeToken = randomUUID();
         const env = Object.fromEntries(
           ['SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'USERPROFILE', 'LOCALAPPDATA', 'PATH']

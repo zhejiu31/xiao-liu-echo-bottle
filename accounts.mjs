@@ -2,6 +2,7 @@ import {randomBytes} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync} from 'node:fs';
 import path from 'node:path';
+import {bottlePool} from './bottle-pool.mjs';
 let oauthConfig={};
 try{oauthConfig=(await import('./oauth.config.mjs')).default}
 catch(error){if(error.code!=='ERR_MODULE_NOT_FOUND')throw error}
@@ -24,9 +25,11 @@ export function accounts(env=process.env,remote=fetch){
   }
   return db;
  }
+ const pool=bottlePool(database);
  return async function(req,res,url){
   const route=url.pathname;
-  if(!['/api/account','/api/memory','/api/user/followees','/api/user/contents','/auth/prepare','/auth/start','/auth/callback','/auth/logout'].includes(route))return false;
+  const poolAction=/^\/api\/pool\/(status|history|notices|insights|resonance|received|bookmarks|export|post|catch|detail|save|reply|report|delete|clear|publish|withdraw|wall-like|wall-mark|wall-reply)$/.exec(route)?.[1];
+  if(!poolAction&&!['/api/account','/api/memory','/api/wall','/api/user/followees','/api/user/contents','/auth/prepare','/auth/start','/auth/callback','/auth/logout'].includes(route))return false;
   res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','no-referrer');
   const json=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v));return true};
   const redirect=location=>{res.writeHead(303,{location});res.end();return true};
@@ -35,6 +38,12 @@ export function accounts(env=process.env,remote=fetch){
   for(const map of [pending,sessions])for(const [k,v] of map)if(v.until<=now)map.delete(k);
   const user=sessions.get(sid);
   if(route==='/api/account'&&req.method==='GET')return json(200,{ready,origin:ready?callback.origin:null,user:user?{name:user.name,avatar:user.avatar,binding:user.binding,until:user.until}:null});
+  if(route==='/api/wall'&&req.method==='GET'){
+   try{
+    const [status,result]=pool('wall',user,{sort:url.searchParams.get('sort'),id:url.searchParams.get('id')});
+    return json(status,result);
+   }catch{return json(500,{error:'公开回声暂时无法读取。'});}
+  }
   if(!ready)return json(503,{error:'知乎授权尚未配置'});
   if(route==='/auth/prepare'&&req.method==='GET'){
    if(req.headers.host!==callback.host)return json(409,{error:'请先在部署后的公开网站打开个人主页。',origin:callback.origin});
@@ -68,6 +77,20 @@ export function accounts(env=process.env,remote=fetch){
   }
   if(!user||user.binding!==req.headers['x-account'])return json(401,{error:'登录状态已变化，请重新打开页面。'});
   if(req.method==='POST'&&req.headers.origin!==callback.origin)return json(403,{error:'请求来源不匹配'});
+  if(poolAction){
+   const get=['status','history','notices','insights','resonance','received','bookmarks','export'].includes(poolAction);
+   if(req.method!==(get?'GET':'POST'))return json(405,{error:'请求方法不支持'});
+   let payload={};
+   if(!get){
+    if(!req.headers['content-type']?.startsWith('application/json'))return json(415,{error:'请求格式有误'});
+    let raw='';req.setEncoding('utf8');
+    for await(const chunk of req){raw+=chunk;if(raw.length>10000)return json(413,{error:'请求内容太长'});}
+    try{payload=JSON.parse(raw);if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error();}
+    catch{return json(400,{error:'请求格式有误'});}
+   }
+   try{const [status,result]=pool(poolAction,user,payload);return json(status,result);}
+   catch{return json(500,{error:'漂流池暂时无法读取，请稍后重试。'});}
+  }
   if(route==='/auth/logout'&&req.method==='POST'){
    sessions.delete(sid);res.setHeader('Set-Cookie',cookie('session','',0));return json(200,{ok:true});
   }

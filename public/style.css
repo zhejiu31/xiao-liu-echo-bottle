@@ -233,3 +233,85 @@ body .hero:has(.home-world),body.night .hero:has(.home-world){border:none;backgr
 
 
 .home-world.pet-away .character{visibility:hidden}
+.appearance{display:inline-flex;align-items:center;gap:.35rem;margin:0}
+header nav .appearance span{margin:0;font-size:.82rem}
+header nav a[aria-current="page"]{color:var(--accent);text-decoration:underline;text-underline-offset:.3em}
+select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:.55em .7em;max-width:100%}
+select:focus-visible{outline:3px solid #d9a84e;outline-offset:3px}
+input[type=radio],input[type=checkbox]{width:auto;accent-color:#658471;margin-inline-end:.35rem}
+.char-count{display:block;text-align:right;font-variant-numeric:tabular-nums}
+.tag-group label{display:inline-block;margin:.55rem 1rem .55rem 0}
+.share-toggle{display:flex;align-items:center;gap:.5rem}
+.full-hot .hot-list{display:grid;gap:.35rem}
+.full-hot .hot-list > .hotRow{display:grid}
+.drift-progress{max-width:15rem;flex:1 1 9rem;accent-color:#e4c879}
+.bottle-index{display:grid;gap:.75rem;margin-top:1rem}
+.scatter{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.scatter .bottleRow:nth-child(4n+2){transform:translateY(.6rem)}
+.scatter .bottleRow:nth-child(4n+3){margin-inline:.8rem .1rem}
+.bottleRow{border-radius:16px;overflow-wrap:anywhere}
+.salvage-result{max-width:100%}
+.salvage-result:not(:empty){padding:.2rem 0 1rem}
+.voice-button{font-size:.92rem;padding:.34rem .62rem;margin:.2rem;line-height:1.25;vertical-align:middle}
+.voice-status{display:inline-block;font-size:.82rem;margin-left:.4rem}
+.card-preview:empty{display:none}
+.card-choice{display:flex;align-items:start;gap:.5rem;margin:.55rem 0}
+.card-choice input{flex:none;margin-top:.35rem}
+.growth-stats{padding-bottom:.8rem}
+.growth-stats strong{padding:.55rem .8rem;border:1px solid var(--line);border-radius:14px;font-size:.87rem}
+.mood-calendar{margin-top:.8rem;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
+.mood-calendar div{border:1px solid var(--line);border-radius:10px;min-width:0;min-height:3rem;padding:.35rem;font-size:.86rem}
+.mood-calendar small{display:block;overflow-wrap:anywhere;font-size:.68rem}
+.mood-calendar .has-bottle{background:#dcebd3;color:#294a38}
+.pool-replies{border-top:1px solid var(--line);margin:1.15rem 0;padding-top:.65rem}
+.empty-state{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;padding:.85rem .6rem;color:var(--muted)}
+.empty-state p{margin:0}
+.voyage-progress-text{font-variant-numeric:tabular-nums}
+.card-maker .card-preview{margin-top:1.25rem}
+.card-maker .card-choice{padding:.55rem .7rem;border:1px solid var(--line);border-radius:12px;line-height:1.55}
+.card-maker .card-choice:has(input:checked){background:var(--line)}
+.card-selection-count{color:var(--muted);font-variant-numeric:tabular-nums}
+.catch-history-entry summary strong,.catch-history-entry summary small{display:block;overflow-wrap:anywhere}
+.catch-history-entry summary small{margin-top:.25rem;color:var(--muted)}
+.mood-calendar .mood-weekday{text-align:center;font-size:.78rem}
+.mood-calendar .mood-blank{border:0}
+.mood-calendar button.has-bottle{text-align:left;min-width:0;min-height:3rem;padding:.35rem;border-radius:10px}
+.mood-calendar button.has-bottle[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.mood-calendar-detail:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.85rem}
+.mood-calendar-detail .button{overflow-wrap:anywhere;max-width:100%}
+.demo-account-label,.demo-account-bar{color:inherit;border:1px solid var(--line);background:var(--paper);border-radius:16px}
+.demo-account-label{display:inline-block;padding:.2rem .65rem;font-size:.8rem}
+.demo-account-bar{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.55rem .85rem;margin-bottom:.85rem}
+.demo-account-bar a{text-decoration:underline;text-underline-offset:.2em}
+.map-globe,.echo-network{position:relative;overflow:hidden;border-radius:22px;margin:.85rem 0;
+ background:radial-gradient(ellipse at 48% 53%,#436f74,#1a3a4b 70%,#1a2e42);isolation:isolate}
+.map-globe{height:clamp(290px,48vw,470px)}
+.map-globe canvas,.echo-network canvas{display:block;width:100%;height:100%}
+.map-globe canvas{touch-action:none;cursor:grab}
+.map-globe canvas:active{cursor:grabbing}
+.echo-network{aspect-ratio:5/3;min-height:250px}
+.echo-network canvas{position:absolute;inset:0}
+.echo-network .network-node{position:absolute;transform:translate(-50%,-50%);width:var(--node-size);height:var(--node-size);
+ padding:0;border:1px solid #f9f8dcbd;border-radius:50%;background:var(--node-color);box-shadow:0 0 19px var(--node-color)}
+.echo-network .network-node[aria-pressed=true]{outline:3px solid #fff5c9;outline-offset:4px}
+.map-point-details{margin-top:1rem;padding:.75rem 1rem;border:1px solid var(--line);border-radius:18px}
+.map-point-details .button{display:inline-block;margin:.4rem .4rem 0 0}
+.map-cities{margin-top:.8rem}
+.map-cities button::before{content:"";display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.38rem;background:#b0df9a}
+.map-cities .map-city-echo::before{background:#e5b951}
+.map-cities .map-city-both::before{background:linear-gradient(90deg,#b0df9a 50%,#e5b951 50%)}
+.empty-illustration{width:2.5rem;height:2.5rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#e6ecc8 0%,#d2e7df 56%,#d2e7df55 83%)}
+.empty-illustration .glass-bottle{scale:.42;rotate:18deg}
+.bottle-index .bottleRow small{display:block;margin-top:.35rem}
+@media(max-width:767px){
+  header nav{gap:.38rem .65rem}
+  header nav a,.appearance{font-size:.86rem}
+  .appearance select{font-size:.8rem}
+  .scatter{grid-template-columns:1fr}
+  .scatter .bottleRow:nth-child(n){margin-inline:0;transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  main > .card,main > .directory{animation:page-arrives .2s ease-out both}
+  @keyframes page-arrives{from{opacity:.75;translate:0 3px}to{opacity:1;translate:0 0}}
+  button:active:not(:disabled),.button:active{scale:.98}
+}

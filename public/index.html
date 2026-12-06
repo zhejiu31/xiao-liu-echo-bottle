@@ -1,1 +1,44 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小刘回声漂流瓶</title><link rel="stylesheet" href="/style.css"></head><body><header><a href="#/">小刘回声漂流瓶<span>让心情，慢慢靠岸</span></a><nav aria-label="主导航"><a id="back" href="#/">返回主页</a><a id="user" href="#/account">个人主页</a><a href="#/shelf">我的瓶仓</a><button id="theme">切换昼夜</button><button id="auto">跟随时间</button><div id="profile-badge"><a id="portrait" href="#/account" aria-label="头像，进入个人主页">🌱</a><small id="account-id"></small></div></nav></header><main id="app"></main><footer>回声均来自社区公开回答的整理，不展示作者信息。<br>单人演示不向他人展示账号。内容不构成专业心理建议，持续困扰时请寻求专业帮助。<br>刘看山形象来自知乎，角色权利归原权利人。</footer><script type="module" src="/app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小刘回声漂流瓶</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/reference.css">
+</head>
+<body>
+<header>
+  <a href="#/">小刘回声漂流瓶<span>让心情，慢慢靠岸</span></a>
+  <button id="header-mode" type="button" aria-pressed="false">个人版</button>
+  <nav aria-label="主导航">
+    <a id="back" href="#/" hidden>返回主页</a>
+    <a href="#/directory">目录</a>
+    <a href="#/map">地图</a>
+    <a href="#/hot">热榜</a>
+    <a href="#/wall">回声墙</a>
+    <a href="#/shelf">我的瓶仓</a>
+    <label class="appearance"><span>外观</span>
+      <select id="theme" aria-label="外观">
+        <option value="">跟随时间</option>
+        <option value="day">日间</option>
+        <option value="night">夜间</option>
+      </select>
+    </label>
+    <div id="profile-badge">
+      <a id="portrait" href="#/account" aria-label="头像，进入个人主页">🌱</a>
+      <small id="account-id"></small>
+    </div>
+  </nav>
+</header>
+<main id="app"></main>
+<footer>回声均来自社区公开回答的整理，不展示作者信息。<br>单人演示不向他人展示账号。内容不构成专业心理建议，持续困扰时请寻求专业帮助。<br>刘看山形象来自知乎，角色权利归原权利人。</footer>
+<dialog id="rotate-device" aria-labelledby="rotate-title" aria-describedby="rotate-note">
+  <span class="rotate-phone-icon" aria-hidden="true"></span>
+  <h2 id="rotate-title">把手机转成横屏</h2>
+  <p id="rotate-note">横过来，就能看到完整画面。</p>
+</dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

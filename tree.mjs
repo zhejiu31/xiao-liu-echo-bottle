@@ -13,6 +13,8 @@ const desktopRoutes=desktopPet(root,(req,res,read)=>social(req,res,'/companion',
 const threeDir=path.dirname(createRequire(import.meta.url).resolve('three'));
 const scripts=new Map([
  ['/world.js',path.join(root,'public/world.js')],
+ ['/demo-data.js',path.join(root,'public/demo-data.js')],
+ ['/echo-map.js',path.join(root,'public/echo-map.js')],
  ['/vendor/three.module.js',path.join(threeDir,'three.module.js')],
  ['/vendor/three.core.js',path.join(threeDir,'three.core.js')]
 ]);
@@ -117,7 +119,8 @@ async function echo(text,selected=[],input={},onEcho){
     if(seen.has(id)||contents.has(fingerprint)||body.length<8)continue;
     seen.add(id);contents.add(fingerprint);if(used.has(id))continue;
     const title=clean(item.Title||'知乎回答'),parts=chunks(body);
-    pool.push({id,url:u.origin+u.pathname.replace(/\/$/,''),title,parts,weight:2*score(title)+score(body)+1/(1+rank),heat:/^\d+$/.test(String(item.VoteUpCount))?(item.VoteUpCount>=1000?'高赞':item.VoteUpCount>=100?'中赞':'少于百赞'):null});
+    const votes=/^\d+$/.test(String(item.VoteUpCount))?Number(item.VoteUpCount):null;
+    pool.push({id,url:u.origin+u.pathname.replace(/\/$/,''),title,parts,weight:2*score(title)+score(body)+1/(1+rank),votes,heat:votes===null?null:votes>=1000?'高赞':votes>=100?'中赞':'少于百赞'});
    }
   }catch(e){if(/频率|额度|429/.test(e.message)){if(!retried){retried=true;await new Promise(r=>setTimeout(r,12000));return search(q)}stopped=true}errors.push(e.message)}
  }
@@ -151,7 +154,7 @@ async function echo(text,selected=[],input={},onEcho){
    const summary=voice(item.summary),story=summary&&!summary.includes('你')?summary:evidence;
    if(selectedText.has(compact(story))||selectedText.has(compact(evidence)))continue;
    selectedText.add(compact(story));selectedText.add(compact(evidence));used.add(source.id);generated??=result;
-   echoes.push({id:source.url,url:source.url,title:source.title,text:story,attitude:item.attitude,evidence,heat:source.heat,note:voice(item.note),outcome:typeof item.outcome==='string'&&source.parts.join('').includes(item.outcome)?item.outcome:'',sourceType:'zhihu_live',fetchedAt:new Date().toISOString()});
+   echoes.push({id:source.url,url:source.url,title:source.title,text:story,attitude:item.attitude,evidence,heat:source.heat,votes:source.votes,note:voice(item.note),outcome:typeof item.outcome==='string'&&source.parts.join('').includes(item.outcome)?item.outcome:'',sourceType:'zhihu_live',fetchedAt:new Date().toISOString()});
    onEcho?.(echoes.at(-1));
    if(echoes.length>=target)break;
   }
@@ -180,6 +183,16 @@ const server=http.createServer(async(req,res)=>{
     if(await accountRoutes(req,res,url))return;
     if(await desktopRoutes(req,res,url.pathname,body))return;
     if(await social(req,res,url.pathname,body,companionReply))return;
+    if(req.method==='GET'&&(/^\/ui\/(home|river|bottle|entry-icons|pet-expressions)\.webp$/.test(url.pathname)||
+      /^\/earth\/(surface|lights|clouds)\.webp$/.test(url.pathname)||
+      /^\/reference-ui\/(?:p-(0[1-9]|1[0-6])\.png|(?:home|directory|throw|drift|salvage|reply)-clean\.jpg)$/.test(url.pathname)||
+      ['/ui.css','/reference.css','/reference.js','/ui/echo-letter.woff2'].includes(url.pathname))){
+      const data=await readFile(path.join(root,'public',url.pathname.slice(1)));
+      const type={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+      res.writeHead(200,{'Content-Type':type[path.extname(url.pathname)],'X-Content-Type-Options':'nosniff',
+        'Cache-Control':url.pathname.endsWith('.png')||url.pathname.startsWith('/earth/')?'public, max-age=86400':'no-cache'});
+      res.end(data);return;
+    }
     if(req.method==='GET'&&scripts.has(url.pathname)){
       const data=await readFile(scripts.get(url.pathname));
       res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','X-Content-Type-Options':'nosniff','Cache-Control':url.pathname.startsWith('/vendor/')?'public, max-age=3600':'no-cache'});
